@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山东省公务员招录信息平台</title>
+<style>
+/* ===== Apple 风格基础变量 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.52);
+    --glass-bg-strong: rgba(255, 255, 255, 0.68);
+    --glass-bg-light: rgba(255, 255, 255, 0.35);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-border-subtle: rgba(255, 255, 255, 0.4);
+    --glass-highlight: rgba(255, 255, 255, 0.8);
+    --glass-shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04);
+    --glass-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 8px 28px rgba(0,0,0,0.06);
+    --glass-shadow-lg: 0 4px 16px rgba(0,0,0,0.05), 0 16px 48px rgba(0,0,0,0.08);
+
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #aeaeb2;
+
+    --accent: #3b6cf4;
+    --accent-hover: #2554e0;
+    --accent-bg: rgba(59, 108, 244, 0.08);
+    --accent-bg-hover: rgba(59, 108, 244, 0.14);
+
+    --green: #30b158;
+    --green-bg: rgba(48, 177, 88, 0.08);
+    --orange: #f0a040;
+    --orange-bg: rgba(240, 160, 64, 0.08);
+    --red: #e8553d;
+    --red-bg: rgba(232, 85, 61, 0.08);
+
+    --radius-xs: 8px;
+    --radius-sm: 12px;
+    --radius: 18px;
+    --radius-lg: 24px;
+    --radius-xl: 28px;
+
+    --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: #f2f2f7;
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(59,108,244,0.06) 0%, transparent 100%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(240,160,64,0.04) 0%, transparent 100%),
+        radial-gradient(ellipse 50% 40% at 20% 30%, rgba(120,120,255,0.03) 0%, transparent 100%);
+    min-height: 100vh;
+    color: var(--text-primary);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+}
+
+/* ===== 背景装饰 ===== */
+.bg-decoration { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.bg-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.45;
+    will-change: transform;
+}
+.bg-orb-1 {
+    width: 520px; height: 520px;
+    background: radial-gradient(circle at 40% 40%, rgba(99,140,255,0.35), rgba(180,200,255,0.1), transparent);
+    top: -180px; right: -120px;
+    animation: orb1 14s ease-in-out infinite;
+}
+.bg-orb-2 {
+    width: 440px; height: 440px;
+    background: radial-gradient(circle at 50% 50%, rgba(100,180,255,0.28), rgba(160,210,255,0.08), transparent);
+    bottom: -140px; left: -100px;
+    animation: orb2 16s ease-in-out infinite;
+}
+.bg-orb-3 {
+    width: 380px; height: 380px;
+    background: radial-gradient(circle at 50% 50%, rgba(140,100,255,0.22), rgba(180,160,240,0.08), transparent);
+    top: 45%; left: 50%; transform: translate(-50%, -50%);
+    animation: orb3 20s ease-in-out infinite;
+}
+@keyframes orb1 {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    33% { transform: translate(-40px, 50px) scale(1.06) rotate(3deg); }
+    66% { transform: translate(25px, -30px) scale(0.94) rotate(-2deg); }
+}
+@keyframes orb2 {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    33% { transform: translate(50px, -40px) scale(1.1) rotate(-3deg); }
+    66% { transform: translate(-30px, 30px) scale(0.92) rotate(2deg); }
+}
+@keyframes orb3 {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    50% { transform: translate(-50%, -50%) scale(1.12) rotate(5deg); }
+}
+
+/* ===== 玻璃质感基础 ===== */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-shadow);
+    position: relative;
+    overflow: hidden;
+}
+.glass::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 50%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), transparent);
+    pointer-events: none;
+}
+
+.glass-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(36px) saturate(180%);
+    -webkit-backdrop-filter: blur(36px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-shadow);
+    position: relative;
+    overflow: hidden;
+}
+.glass-strong::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 50%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.7), transparent);
+    pointer-events: none;
+}
+
+/* ===== 顶部导航 (Apple 风格) ===== */
+.header {
+    position: sticky; top: 12px; z-index: 100;
+    padding: 0 20px;
+    transition: transform 0.4s var(--ease-out);
+}
+.header-inner {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px; border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--glass-shadow);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #4b7af5 0%, #658efa 100%);
+    color: #fff; font-size: 22px; font-weight: 700;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 16px rgba(59, 108, 244, 0.3);
+}
+.logo-text h1 { font-size: 19px; font-weight: 670; color: var(--text-primary); letter-spacing: -0.01em; }
+.logo-subtitle { font-size: 10.5px; color: var(--text-tertiary); letter-spacing: 0.04em; font-weight: 500; }
+.header-meta { display: flex; align-items: center; gap: 14px; }
+.sync-indicator { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-secondary); }
+.sync-dot {
+    width: 7px; height: 7px; background: var(--green); border-radius: 50%;
+    box-shadow: 0 0 6px rgba(48,177,88,0.4);
+    animation: syncPulse 2.5s ease-in-out infinite;
+}
+@keyframes syncPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.6); }
+}
+.sync-label { color: var(--text-tertiary); }
+.sync-time { font-weight: 580; color: var(--text-primary); }
+
+.btn-refresh {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border: none; border-radius: 20px;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 13px; font-weight: 580; cursor: pointer;
+    transition: all 0.25s var(--ease-apple);
+    white-space: nowrap;
+}
+.btn-refresh:hover { background: var(--accent-bg-hover); }
+.btn-refresh:active { transform: scale(0.96); }
+.btn-refresh svg { transition: transform 0.6s var(--ease-out); }
+.btn-refresh.spinning svg { animation: spin 0.7s var(--ease-out); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== 页面容器 ===== */
+.page {
+    display: none;
+    animation: pageIn 0.45s var(--ease-out) both;
+}
+.page.active { display: block; }
+@keyframes pageIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pageOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-12px); }
+}
+
+/* ===== 统计概览 ===== */
+.stats-section { max-width: 1240px; margin: 22px auto 0; padding: 0 20px; position: relative; z-index: 1; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat-card {
+    display: flex; align-items: center; gap: 15px;
+    padding: 18px 22px; cursor: default; border-radius: var(--radius);
+    transition: all 0.3s var(--ease-apple);
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-lg); }
+.stat-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stat-icon.blue { background: var(--accent-bg); color: var(--accent); }
+.stat-icon.green { background: var(--green-bg); color: var(--green); }
+.stat-icon.orange { background: var(--orange-bg); color: var(--orange); }
+.stat-icon.red { background: var(--red-bg); color: var(--red); }
+.stat-content { display: flex; flex-direction: column; min-width: 0; }
+.stat-value { font-size: 26px; font-weight: 680; color: var(--text-primary); line-height: 1.15; letter-spacing: -0.02em; }
+.stat-label { font-size: 12.5px; color: var(--text-tertiary); font-weight: 500; }
+
+/* ===== 筛选区域 ===== */
+.filter-section { max-width: 1240px; margin: 22px auto 0; padding: 0 20px; position: relative; z-index: 1; }
+.filter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 18px; gap: 14px; border-radius: var(--radius);
+}
+.search-box {
+    display: flex; align-items: center; gap: 9px;
+    flex: 1; max-width: 380px;
+    padding: 9px 15px;
+    background: rgba(255,255,255,0.45);
+    border-radius: 22px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: all 0.25s var(--ease-apple);
+}
+.search-box:focus-within {
+    background: rgba(255,255,255,0.78);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px rgba(59,108,244,0.1);
+}
+.search-icon { color: var(--text-tertiary); flex-shrink: 0; }
+.search-box input {
+    border: none; outline: none; background: none;
+    font-size: 14px; color: var(--text-primary); width: 100%;
+    font-family: inherit; letter-spacing: -0.01em;
+}
+.search-box input::placeholder { color: var(--text-tertiary); }
+.filter-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-tag {
+    padding: 7px 15px; border: none; border-radius: 20px;
+    background: none; color: var(--text-secondary);
+    font-size: 13px; font-weight: 520; cursor: pointer;
+    transition: all 0.22s var(--ease-apple); white-space: nowrap;
+    font-family: inherit;
+}
+.filter-tag:hover { background: rgba(0,0,0,0.04); color: var(--text-primary); }
+.filter-tag.active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 10px rgba(59,108,244,0.3);
+}
+.filter-hint { font-size: 12px; color: var(--text-tertiary); white-space: nowrap; font-weight: 500; }
+
+/* ===== 省份卡片（首页入口） ===== */
+.province-section { max-width: 1240px; margin: 22px auto 0; padding: 0 20px; position: relative; z-index: 1; }
+
+.province-card {
+    padding: 36px 40px;
+    cursor: pointer; border-radius: var(--radius-lg);
+    transition: all 0.4s var(--ease-spring);
+    display: flex; align-items: center; gap: 32px;
+}
+.province-card:hover {
+    transform: translateY(-6px) scale(1.008);
+    box-shadow:
+        0 8px 30px rgba(0,0,0,0.06),
+        0 20px 60px rgba(0,0,0,0.1),
+        0 0 0 1px rgba(255,255,255,0.35) inset;
+}
+.province-card:active { transform: scale(0.985); transition: all 0.1s var(--ease-apple); }
+
+.province-icon {
+    width: 80px; height: 80px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #4b7af5 0%, #7c9cf8 100%);
+    color: #fff; font-size: 36px; font-weight: 700;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(59, 108, 244, 0.35);
+}
+.province-info { flex: 1; min-width: 0; }
+.province-info h2 { font-size: 24px; font-weight: 680; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 4px; }
+.province-info .pv-subtitle { font-size: 13px; color: var(--text-tertiary); letter-spacing: 0.02em; }
+.province-stats { display: flex; gap: 28px; margin-top: 18px; }
+.province-stats .pv-stat { display: flex; flex-direction: column; gap: 2px; }
+.province-stats .pv-stat .pv-val { font-size: 20px; font-weight: 660; color: var(--text-primary); letter-spacing: -0.02em; }
+.province-stats .pv-stat .pv-label { font-size: 11.5px; color: var(--text-tertiary); font-weight: 500; }
+
+.province-arrow {
+    width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%;
+    background: var(--accent-bg); display: flex; align-items: center; justify-content: center; color: var(--accent);
+    transition: all 0.35s var(--ease-spring);
+}
+.province-card:hover .province-arrow { background: var(--accent); color: #fff; transform: translateX(4px); }
+
+/* ===== 城市卡片网格（首页） ===== */
+.cards-section { max-width: 1240px; margin: 22px auto 0; padding: 0 20px; position: relative; z-index: 1; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 14px; }
+
+.city-card {
+    padding: 22px 24px 20px;
+    cursor: pointer; border-radius: var(--radius);
+    transition: all 0.35s var(--ease-spring);
+}
+.city-card:hover {
+    transform: translateY(-5px) scale(1.015);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05), 0 14px 40px rgba(0,0,0,0.09), 0 0 0 1px rgba(255,255,255,0.6) inset;
+}
+.city-card:active { transform: scale(0.985); transition: all 0.1s var(--ease-apple); }
+
+.card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 15px; }
+.city-info h3 { font-size: 17px; font-weight: 640; color: var(--text-primary); letter-spacing: -0.01em; }
+.city-info .city-en { font-size: 10.5px; color: var(--text-tertiary); letter-spacing: 0.03em; font-weight: 500; }
+
+.card-body { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 15px; }
+.card-metric { display: flex; flex-direction: column; gap: 1px; }
+.card-metric .label { font-size: 11.5px; color: var(--text-tertiary); font-weight: 500; }
+.card-metric .value { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+
+.card-supp-tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 11px; margin-bottom: 11px;
+    background: var(--orange-bg); border-radius: var(--radius-xs); font-size: 12px;
+}
+.card-supp-tag .badge { padding: 2px 7px; border-radius: 10px; background: var(--orange); color: #fff; font-size: 10.5px; font-weight: 600; }
+.card-supp-tag .info { color: #b0761a; font-weight: 520; }
+
+.card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 13px; border-top: 1px solid rgba(0,0,0,0.05); }
+.card-depts { font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+.card-arrow {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-bg); display: flex; align-items: center; justify-content: center; color: var(--accent);
+    transition: all 0.3s var(--ease-spring);
+}
+.city-card:hover .card-arrow { background: var(--accent); color: #fff; transform: translateX(2px); }
+
+/* ===== 详情页地市卡片 ===== */
+.status-chip {
+    padding: 4.5px 11px; border-radius: 16px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em;
+}
+.status-chip.open { background: var(--green-bg); color: var(--green); }
+.status-chip.upcoming { background: var(--accent-bg); color: var(--accent); }
+.status-chip.active { background: var(--accent-bg); color: var(--accent); }
+
+/* ===== 详情页城市卡片 ===== */
+.city-detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 16px; margin-top: 20px; }
+
+.city-detail-card {
+    padding: 26px 30px; border-radius: var(--radius);
+    transition: all 0.3s var(--ease-apple);
+}
+.city-detail-card:hover { box-shadow: var(--glass-shadow-lg); }
+.city-detail-card .cd-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.city-detail-card .cd-header h3 { font-size: 18px; font-weight: 650; color: var(--text-primary); letter-spacing: -0.01em; }
+.city-detail-card .cd-header .cd-en { font-size: 11px; color: var(--text-tertiary); }
+.city-detail-card .cd-meta-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--text-secondary); }
+.city-detail-card .cd-meta-row span { white-space: nowrap; }
+.city-detail-card .cd-meta-row strong { color: var(--text-primary); }
+
+.city-detail-card .cd-mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.city-detail-card .cd-mini-table th { text-align: left; padding: 7px 10px; color: var(--text-tertiary); font-weight: 560; font-size: 11px; letter-spacing: 0.02em; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.city-detail-card .cd-mini-table td { padding: 7px 10px; color: var(--text-secondary); border-bottom: 1px solid rgba(0,0,0,0.03); }
+.city-detail-card .cd-mini-table .cd-pos-name { font-weight: 600; color: var(--text-primary); }
+.city-detail-card .cd-mini-count { font-weight: 620; color: var(--accent); }
+
+.cd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.cd-chip {
+    padding: 4px 10px; border-radius: 14px;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 11.5px; font-weight: 530;
+}
+
+/* ===== 活跃招聘卡片 ===== */
+.active-section { margin-top: 32px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; padding: 15px 22px; margin-bottom: 14px; border-radius: var(--radius); }
+.section-title { font-size: 17px; font-weight: 650; color: var(--text-primary); }
+.section-subtitle { font-size: 12px; color: var(--text-tertiary); }
+.active-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.active-card {
+    padding: 18px 22px; cursor: pointer; border-radius: var(--radius);
+    transition: all 0.3s var(--ease-spring);
+}
+.active-card:hover { transform: translateY(-3px); box-shadow: var(--glass-shadow-lg); }
+.active-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.active-type {
+    font-size: 10.5px; font-weight: 640; color: var(--accent);
+    letter-spacing: 0.04em; padding: 3px 9px;
+    background: var(--accent-bg); border-radius: 5px;
+}
+.active-name { font-size: 15px; font-weight: 620; color: var(--text-primary); margin-bottom: 9px; letter-spacing: -0.01em; }
+.active-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-tertiary); margin-bottom: 7px; }
+.active-note { font-size: 12px; color: var(--text-secondary); margin-bottom: 7px; line-height: 1.5; }
+.active-source { font-size: 11px; color: var(--text-tertiary); }
+
+/* ===== 下一页事件 ===== */
+.next-event-section { margin-top: 28px; margin-bottom: 40px; }
+.next-event-card { display: flex; align-items: center; gap: 18px; padding: 18px 24px; border-radius: var(--radius); }
+.next-event-icon { font-size: 32px; flex-shrink: 0; opacity: 0.8; }
+.next-event-content h3 { font-size: 15px; font-weight: 620; color: var(--text-primary); }
+.next-event-date { font-size: 12.5px; color: var(--accent); font-weight: 550; margin: 3px 0; }
+.next-event-desc { font-size: 12px; color: var(--text-tertiary); }
+
+/* ============================================
+   详情页 (Apple 风格全屏)
+   ============================================ */
+.detail-page {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto;
+    padding: 0 20px 60px;
+}
+
+/* 返回按钮 */
+.back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px; margin-bottom: 20px;
+    border: none; border-radius: 22px;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.6);
+    color: var(--text-primary);
+    font-size: 14px; font-weight: 540; cursor: pointer;
+    transition: all 0.25s var(--ease-spring);
+    font-family: inherit; letter-spacing: -0.01em;
+    box-shadow: var(--glass-shadow-sm);
+}
+.back-btn:hover {
+    background: rgba(255,255,255,0.7);
+    transform: translateX(-3px);
+    box-shadow: var(--glass-shadow);
+}
+.back-btn:active { transform: scale(0.96); }
+.back-btn svg { transition: transform 0.25s var(--ease-spring); }
+.back-btn:hover svg { transform: translateX(-2px); }
+
+/* 详情页头部卡片 */
+.detail-hero {
+    padding: 32px 36px; margin-bottom: 20px;
+    border-radius: var(--radius-lg);
+    background: rgba(255,255,255,0.56);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.72);
+    box-shadow: var(--glass-shadow);
+    position: relative; overflow: hidden;
+}
+.detail-hero::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 60%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+    pointer-events: none;
+}
+.detail-hero-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.detail-hero h2 { font-size: 30px; font-weight: 680; letter-spacing: -0.02em; }
+.detail-hero .subtitle { font-size: 13px; color: var(--text-tertiary); letter-spacing: 0.03em; margin-top: 2px; }
+
+.detail-stats-row { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 24px; }
+.detail-stat { display: flex; flex-direction: column; gap: 2px; }
+.detail-stat .ds-val { font-size: 22px; font-weight: 660; color: var(--text-primary); letter-spacing: -0.02em; }
+.detail-stat .ds-label { font-size: 12px; color: var(--text-tertiary); font-weight: 500; }
+
+/* 详情页 - 岗位区块 */
+.detail-section {
+    padding: 28px 32px; margin-bottom: 16px;
+    border-radius: var(--radius);
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-sm);
+    position: relative; overflow: hidden;
+    transition: all 0.3s var(--ease-apple);
+}
+.detail-section::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 65%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), transparent);
+    pointer-events: none;
+}
+.detail-section h3 {
+    font-size: 18px; font-weight: 640; color: var(--text-primary);
+    margin-bottom: 6px; letter-spacing: -0.01em;
+}
+.detail-section .sec-desc {
+    font-size: 12.5px; color: var(--text-tertiary); margin-bottom: 20px;
+}
+
+/* 岗位表格 (Apple Numbers 风格) */
+.table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+.job-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.job-table thead th {
+    text-align: left; padding: 11px 15px;
+    background: rgba(59,108,244,0.04);
+    color: var(--text-secondary);
+    font-weight: 580; font-size: 11.5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    border-bottom: 1.5px solid rgba(0,0,0,0.06);
+}
+.job-table tbody td {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.035);
+    vertical-align: middle;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+.job-table tbody tr { transition: background 0.2s var(--ease-apple); }
+.job-table tbody tr:hover { background: rgba(59,108,244,0.025); }
+.job-table tbody tr:last-child td { border-bottom: none; }
+.job-table .pos-name { font-weight: 600; color: var(--text-primary); }
+.job-table .pos-dept { color: var(--text-secondary); }
+.job-table .pos-count {
+    font-weight: 640; color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 36px; padding: 3px 10px;
+    background: var(--accent-bg); border-radius: 12px;
+}
+.job-table .pos-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px; border-radius: 14px;
+    background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 540; text-decoration: none; white-space: nowrap;
+    transition: all 0.22s var(--ease-apple);
+}
+.job-table .pos-link:hover { background: var(--accent-hover); box-shadow: 0 2px 10px rgba(59,108,244,0.3); }
+
+/* 部门标签 */
+.dept-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.dept-chip {
+    padding: 6px 14px; border-radius: 18px;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 13px; font-weight: 530; cursor: default;
+    transition: all 0.2s var(--ease-apple);
+}
+.dept-chip:hover { background: var(--accent-bg-hover); }
+.dept-chip.hot { background: var(--green-bg); color: var(--green); }
+
+/* 重要提示 */
+.detail-alert {
+    padding: 15px 18px; margin-top: 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; line-height: 1.55;
+}
+.detail-alert.info { background: var(--accent-bg); color: var(--accent); }
+.detail-alert.warning { background: var(--orange-bg); color: #b0761a; }
+
+/* 页脚 */
+.footer { text-align: center; padding: 36px 20px 40px; position: relative; z-index: 1; }
+.footer p { font-size: 12.5px; color: var(--text-tertiary); }
+.footer-note { margin-top: 3px; opacity: 0.65; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .header-inner { flex-wrap: wrap; gap: 10px; }
+}
+@media (max-width: 768px) {
+    .header-inner { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 18px; }
+    .header-meta { justify-content: space-between; }
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .search-box { max-width: none; }
+    .filter-tags { justify-content: flex-start; }
+    .city-detail-grid { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .province-card { flex-direction: column; text-align: center; gap: 18px; padding: 28px 24px; }
+    .province-stats { justify-content: center; }
+    .province-arrow { display: none; }
+    .active-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .detail-hero { padding: 22px 20px; }
+    .detail-section { padding: 20px 18px; }
+    .detail-stats-row { gap: 16px; }
+    .detail-hero h2 { font-size: 24px; }
+    .job-table { font-size: 12px; }
+    .job-table thead th, .job-table tbody td { padding: 9px 10px; }
+}
+@media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .header { padding: 0 10px; top: 8px; }
+    .stat-value { font-size: 22px; }
+    .detail-hero h2 { font-size: 21px; }
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.15); }
+</style>
+</head>
+<body>
+
+<!-- 背景装饰 -->
+<div class="bg-decoration">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+</div>
+
+<!-- 顶部导航 (共享) -->
+<header class="header" id="headerEl">
+    <div class="header-inner">
+        <div class="logo" id="logoEl" style="cursor:pointer;" title="返回首页">
+            <span class="logo-icon">鲁</span>
+            <div class="logo-text">
+                <h1>山东省公务员招录</h1>
+                <span class="logo-subtitle">Shandong Civil Service Recruitment</span>
+            </div>
+        </div>
+        <div class="header-meta">
+            <div class="sync-indicator">
+                <span class="sync-dot" id="syncDot"></span>
+                <span class="sync-label" id="syncLabel">数据更新</span>
+                <span class="sync-time" id="updateTime">--</span>
+            </div>
+            <button class="btn-refresh" id="refreshBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                刷新
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- ========== 主页 ========== -->
+<div class="page active" id="homePage">
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card glass">
+                <div class="stat-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <div class="stat-content"><span class="stat-value" id="statTotal">--</span><span class="stat-label">全省招录总人数</span></div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+                <div class="stat-content"><span class="stat-value" id="statPositions">--</span><span class="stat-label">覆盖地市</span></div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div class="stat-content"><span class="stat-value" id="statSupp">--</span><span class="stat-label">进行中招聘</span></div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div class="stat-content"><span class="stat-value" id="statDeadline">--</span><span class="stat-label">即将截止报名</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 筛选区域 -->
+    <section class="filter-section">
+        <div class="filter-bar glass">
+            <div class="search-box">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="搜索城市、岗位或部门...">
+            </div>
+            <div class="filter-tags">
+                <button class="filter-tag active" data-status="all">全部地市</button>
+                <button class="filter-tag" data-status="open">报名中</button>
+                <button class="filter-tag" data-status="upcoming">即将开始</button>
+            </div>
+            <span class="filter-hint">仅显示进行中岗位 · 数据实时同步官方</span>
+        </div>
+    </section>
+
+    <!-- 城市卡片网格 -->
+    <section class="cards-section">
+        <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- 活跃招聘 -->
+    <section class="active-section" id="activeSection" style="display:none;">
+        <div class="cards-section" style="max-width:1240px;margin:32px auto 0;padding:0 20px;">
+            <div class="section-header glass-strong">
+                <h2 class="section-title">最新招聘公告</h2>
+                <span class="section-subtitle">实时同步自官方平台</span>
+            </div>
+            <div class="active-grid" id="activeGrid"></div>
+        </div>
+    </section>
+</div>
+
+<!-- ========== 城市详情页（展示所有地市） ========== -->
+<div class="page" id="detailPage">
+    <div class="detail-page">
+        <button class="back-btn" id="backBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            返回首页
+        </button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<footer class="footer" id="footerEl">
+    <p>数据来源：山东各地市人力资源和社会保障局 &amp; 人事考试中心 | 灯塔-党建在线</p>
+    <p class="footer-note">每日自动更新 · 上次刷新：<span id="lastRefresh">--</span> · 信息仅供参考，请以官方公告为准</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
